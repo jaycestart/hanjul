@@ -27,10 +27,10 @@ export function makeChar(kind){const fox=kind===0,fur=F(fox?0xee7426:0xf0edf4),p
     {let w=dg&&mate?Math.atan2(mate.dx,mate.dz):st.br&&st.rl&&mate?Math.atan2(mate.dx,mate.dz):st.f*Math.PI/4;w-=face;w-=Math.round(w/(Math.PI*2))*Math.PI*2;face+=w*(1-Math.exp(-13*dt))}root.rotation.y=face;
     if(g&&!wasG)sqv-=Math.min(5,1.5+Math.abs(vyP)*.28);if(!g&&wasG&&st.vy>5)sqv+=3.2;wasG=g;vyP=st.vy;
     sqv+=(-sqs*210-sqv*15)*dt;sqs=Math.max(-.35,Math.min(.35,sqs+sqv*dt));sq.scale.set(1-sqs*.5,1+sqs,1-sqs*.5);
-    run+=sp*dt*2.7;const c=Math.sin(run),mv=g&&!st.br?Math.min(1,sp/4):0;
+    run+=sp*dt*2.7;const c=Math.sin(run),mv=g&&!st.rl?Math.min(1,sp/4):0;
     let lx=[c*.95*mv,-c*.95*mv],ax=[-c*.9*mv,c*.9*mv],az=[-.28,.28],by=.36+Math.abs(Math.cos(run))*.05*mv+(mv<.1&&g?Math.sin(t*2.4+kind)*.008:0),bx=mv*.14,hx=-mv*.08,rz=0;
     if(!g&&!hang&&!dg){const up=st.vy>0;ax=up?[-2.7,-2.7]:[-2.2,-2.2];az=up?[-.35,.35]:[-1.1,1.1];lx=up?[.6,-.5]:[-.35,.35];hx=up?-.18:.2}
-    if(st.br){by=.27;bx=-.32;ax=[-1.35,-1.35];az=[.16,-.16];lx=[-.85,-.55];hx=.24;if(st.rl){const w=Math.sin(t*13);ax=[-1.35+w*.35,-1.35-w*.35];bx=-.36+w*.04}}
+    if(st.br&&st.rl){by=.27;bx=-.32;ax=[-1.35,-1.35];az=[.16,-.16];lx=[-.85,-.55];hx=.24;if(st.rl){const w=Math.sin(t*13);ax=[-1.35+w*.35,-1.35-w*.35];bx=-.36+w*.04}}
     if(hang){ax=[-3.05,-3.05];az=[-.1,.1];lx=[Math.sin(t*2)*.18,-Math.sin(t*2)*.18];hx=-.2}
     if(dg&&mate){bx=Math.min(.7,Math.atan2(Math.hypot(mate.dx,mate.dz),Math.max(.3,mate.dy))*.6);const w=st.rl?Math.sin(t*12)*.35:0;ax=[-2.95+w,-2.95-w];az=[.12,-.12];lx=[.25+Math.sin(t*3)*.25,-.1-Math.sin(t*3)*.25];hx=-.32}
     for(const i of[0,1]){mix(legs[i].rotation,'x',lx[i],r);mix(arms[i].rotation,'x',ax[i],r);mix(arms[i].rotation,'z',az[i],r)}
