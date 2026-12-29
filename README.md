@@ -1,0 +1,20 @@
+# 둘이 한 줄
+https://jaycestart.github.io/hanjul/
+
+줄로 묶인 여우와 토끼가 서로 다른 기기에서 만나, 떠 있는 장애물을 밟고 땅에서 달까지(화면 표시 1,036m = 숫자 103.6, 구역 5개, 깃발 19개) 오르는 2인 협동 게임.
+
+- 시점은 네온 닌자처럼 등 뒤에서 앞을 보는 3인칭. 길은 앞(+z)으로 이어지며 올라간다(길이 336). WASD/화살표 걷기, Space 점프·당기기, E 버티기·고리, Tab 바꾸기(혼자)
+- `src/level.js` 장애물 배치(n(틈,높이,옆,폭,길이)) · `src/sim.js` 3D 물리(그림 없음, 같은 입력이면 같은 결과) · `src/roll.js` 되감기 온라인 · `src/link.js` 방 번호 연결 · `src/view.js`(시점·줄·장애물)·`world.js`(마을→도시→눈산→구름→우주 배경)·`mat.js`(무늬·털·구름 셰이더)·`post.js`(번짐·햇살·색)·`props.js`(장애물 모형)·`chars.js` 그림 · `src/main.js` 메뉴와 조작
+- `node build.mjs` → `play.html` 한 파일
+- 물리나 배치를 바꾸면 `link.js` 의 VER 를 올린다(두 기기의 버전이 다르면 어긋난다)
+
+## 시험
+- `node tools/climb.mjs` 깃발마다 다음 깃발까지 오를 수 있는지(약 20초). `SOLO=1` 이면 혼자 하기
+- `node tools/lag.mjs` 지연을 흉내 내 두 기기가 같은지
+- `SET=0|1|2|3 node tools/net.mjs tools/net2.mjs <폴더>` 진짜 연결로 두 화면(넷을 동시에 돌리면 약 1분). climb 를 먼저 돌려 route.json 을 새로 만들 것
+- `node tools/shot.mjs tools/keys.mjs|touch.mjs|look.mjs <폴더>` 키보드·터치·구역 사진
+- `Q='?net=relay&lose=.05' node tools/net.mjs tools/relay.mjs <폴더>` 중계 쪽지를 일부러 잃어버려도 이어지는지
+- `node tools/shot.mjs tools/perf.mjs <폴더>` 그래픽카드 시간(혼자 돌릴 것, `OFF=구역` 이면 요소별 비중) · `tools/hitch.mjs` 구역이 바뀔 때 멈칫하는지
+- 터치 시험은 `TOUCH=1` 을 붙인다
+- `src/account.js` RIFTARC 계정에 기록 저장. 구역을 지날 때와 달에 도착할 때 `PV.play` 로 등반 점수를 알린다. `node tools/shot.mjs tools/portal.mjs <폴더> hanjul/index.html` 로 시험
+- three.js(MIT)와 PeerJS(MIT)를 `vendor/` 에 넣어 쓴다

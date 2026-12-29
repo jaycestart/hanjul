@@ -1,0 +1,19 @@
+// 후처리: 넓은 밝기로 그린 장면 → 번짐 → 햇살 줄기 → 색 보정
+import * as T from 'three';
+export class Post{constructor(R,scene,cam,phone){Object.assign(this,{R,scene,cam});R.toneMapping=T.NoToneMapping;R.outputColorSpace=T.LinearSRGBColorSpace;const rt=(o={})=>new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,depthBuffer:false,...o});
+  this.A=rt({depthBuffer:true,samples:phone?2:4});this.B=[0,1,2,3].map(()=>rt());this.S=rt();
+  const vs='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',M=(f,un,o={})=>new T.ShaderMaterial({vertexShader:vs,fragmentShader:f,uniforms:un,depthTest:false,depthWrite:false,...o}),v2=()=>({value:new T.Vector2()}),H='uniform sampler2D s;uniform vec2 px;varying vec2 u;vec3 G(vec2 o){return min(texture2D(s,u+o*px).rgb,vec3(24.));}';
+  this.m0=M(H+'vec3 K(vec2 o){vec3 c=max(G(o),0.);float v=max(c.r,max(c.g,c.b));return c*smoothstep(.95,2.2,v)/(1.+v*.12);}void main(){gl_FragColor=vec4((K(vec2(-1.,-1.))+K(vec2(1.,-1.))+K(vec2(-1.,1.))+K(vec2(1.,1.)))*.25,1.);}',{s:{value:null},px:v2()});
+  this.m1=M(H+'void main(){gl_FragColor=vec4((G(vec2(0.))*4.+G(vec2(-1.,-1.))+G(vec2(1.,-1.))+G(vec2(-1.,1.))+G(vec2(1.,1.)))*.125,1.);}',{s:{value:null},px:v2()});
+  this.m2=M(H+'void main(){gl_FragColor=vec4((G(vec2(-2.,0.))+G(vec2(2.,0.))+G(vec2(0.,2.))+G(vec2(0.,-2.))+2.*(G(vec2(-1.,1.))+G(vec2(1.,1.))+G(vec2(-1.,-1.))+G(vec2(1.,-1.))))/12.,1.);}',{s:{value:null},px:v2()},{blending:T.AdditiveBlending,transparent:true});
+  this.m3=M(H+'uniform vec3 sp;void main(){vec2 d=(sp.xy-u)*.055;vec2 p=u;vec3 c=vec3(0.);float w=1.;for(int i=0;i<12;i++){p+=d;c+=min(texture2D(s,p).rgb,vec3(3.))*w;w*=.88;}gl_FragColor=vec4(c*.075*sp.z,1.);}',{s:{value:null},px:v2(),sp:{value:new T.Vector3()}});
+  this.f=M(`uniform sampler2D a,b,g;uniform float asp,fl,sat,t,dead;uniform vec3 lift,gain;varying vec2 u;
+   vec3 aces(vec3 x){const mat3 m=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),n=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=m*x;x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.432951)+.238081);return clamp(n*x,0.,1.);}
+   float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5);}
+   void main(){vec2 d=u-.5;float r=length(d*vec2(asp,1.));vec3 c=max(texture2D(a,u).rgb,0.);c+=texture2D(b,u).rgb*.2;c+=texture2D(g,u).rgb*.55;c=c*gain+lift*.02;c+=fl*vec3(.7,.8,1.2);c=aces(c*1.38);float l=dot(c,vec3(.3,.55,.15));c=mix(vec3(l),c,sat);c=mix(c,c*c*(3.-2.*c),.22);c*=1.-.3*smoothstep(.5,1.25,r);c*=1.-dead;c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));c+=(h(u*917.+t)-.5)/255.;gl_FragColor=vec4(c,1.);}`,
+   {a:{value:this.A.texture},b:{value:this.B[0].texture},g:{value:this.S.texture},asp:{value:1.7},fl:{value:0},sat:{value:1.12},t:{value:0},dead:{value:0},lift:{value:new T.Color(0,0,0)},gain:{value:new T.Color(1,1,1)}});this.u=this.f.uniforms;
+  this.q=new T.Mesh(new T.PlaneGeometry(2,2),this.f);this.q.frustumCulled=false;this.qs=new T.Scene();this.qs.add(this.q);this.qc=new T.Camera();this.sun=new T.Vector3()}
+ size(w,h,pr){const W=Math.floor(w*pr),H=Math.floor(h*pr);this.A.setSize(W,H);this.B.forEach((b,i)=>b.setSize(Math.max(1,W>>i+2),Math.max(1,H>>i+2)));this.S.setSize(Math.max(1,W>>2),Math.max(1,H>>2));this.u.asp.value=w/h}
+ pass(m,to,s,k=1){if(s){m.uniforms.s.value=s.texture;m.uniforms.px.value.set(k/s.width,k/s.height)}this.q.material=m;this.R.setRenderTarget(to);this.R.render(this.qs,this.qc)}
+ // sun: 화면에서 해의 자리(0~1)와 세기
+ render(){const R=this.R,B=this.B;R.setRenderTarget(this.A);R.autoClear=true;R.render(this.scene,this.cam);R.autoClear=false;if(!this.skip){this.pass(this.m0,B[0],this.A,1.3);for(let i=1;i<4;i++)this.pass(this.m1,B[i],B[i-1]);this.m3.uniforms.sp.value.copy(this.sun);this.pass(this.m3,this.S,B[0]);for(let i=3;i>0;i--)this.pass(this.m2,B[i-1],B[i],.75)}this.pass(this.f,null);R.autoClear=true}}
