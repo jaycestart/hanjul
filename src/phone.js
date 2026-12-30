@@ -1,0 +1,1 @@
+export const PHONE=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches&&Math.min(screen.width,screen.height)<900;

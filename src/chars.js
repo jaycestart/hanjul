@@ -1,40 +1,58 @@
-// 여우와 토끼. 둥근 도형으로 빚고 코드로 움직인다. 발끝이 (0,0,0), 앞이 +z
-import * as T from 'three';import {rimMat,furMat,SHELLS} from './mat.js';
-const M=(c,o={})=>o.transparent?new T.MeshStandardMaterial({color:c,...o}):rimMat({color:c,roughness:.7,...o},.5),F=(c,l=.045)=>Object.assign(furMat(c,l),{fur:1});
-const shadowM=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}),lowB=new T.SphereGeometry(1,14,10);const ball=new T.SphereGeometry(1,24,17),cap=(r,l)=>new T.CapsuleGeometry(r,l,8,18);
-const shells=g=>g.sh||=(()=>{const q=new T.InstancedBufferGeometry();q.index=g.index;for(const k of['position','normal','uv'])q.setAttribute(k,g.attributes[k]);q.setAttribute('sh',new T.InstancedBufferAttribute(Float32Array.from({length:SHELLS},(_,i)=>i/(SHELLS-1)),1));q.instanceCount=SHELLS;q.boundingSphere=new T.Sphere(new T.Vector3(),2);return q})(),mesh=(g,m,p,s)=>{const o=new T.Mesh(m.fur?shells(g):g,m);if(m.fur){const k=new T.Mesh(g===ball?lowB:g,shadowM);k.castShadow=true;o.add(k);o.castShadow=false}else o.castShadow=true;if(p)o.position.set(...p);if(s)o.scale.set(...(Array.isArray(s)?s:[s,s,s]));return o};
-export const COLORS=[0xff8a3c,0x5aa9ff];
-export function makeChar(kind){const fox=kind===0,fur=F(fox?0xee7426:0xf0edf4),pale=F(fox?0xfff0de:0xffffff,.03),dark=M(fox?0x4a2c25:0xd9d3e6),vest=M(fox?0x2f9c86:0x3f78e0,{roughness:.6}),blk=M(0x17131f,{roughness:.15}),pink=M(0xf59aa8),strap=M(0xffd35c,{roughness:.5});
-  const root=new T.Group(),sq=new T.Group(),body=new T.Group(),head=new T.Group();root.add(sq);sq.add(body);
-  body.position.y=.36;body.add(mesh(ball,M(fox?0xee7426:0xf0edf4),[0,.1,0],[.25,.27,.22]),mesh(ball,vest,[0,.13,0],[.268,.235,.24]),mesh(ball,M(fox?0xfff0de:0xffffff),[0,.04,.075],[.17,.18,.165]));
-  const belt=mesh(new T.TorusGeometry(.245,.032,10,28),strap,[0,.02,0]);belt.rotation.x=Math.PI/2;belt.scale.y=.9;body.add(belt);
-  const ring=mesh(new T.TorusGeometry(.05,.016,8,18),M(0xe8ecf5,{metalness:.8,roughness:.25}),[0,.03,.235]);body.add(ring);
-  head.position.y=.42;body.add(head);head.add(mesh(ball,fur,[0,.17,0],[.31,.275,.275]));
-  if(fox){head.add(mesh(ball,pale,[-.13,.1,.12],[.15,.13,.15]),mesh(ball,pale,[.13,.1,.12],[.15,.13,.15]),mesh(ball,pale,[0,.09,.24],[.1,.075,.12]),mesh(ball,blk,[0,.125,.355],[.046,.036,.034]))}
-  else head.add(mesh(ball,pale,[0,.09,.2],[.13,.09,.1]),mesh(ball,pink,[0,.135,.312],[.034,.026,.024]));
-  for(const x of[-.18,.18])head.add(mesh(ball,M(0xff9b8f,{transparent:true,opacity:.55}),[x*1.16,.09,.222],[.045,.03,.02]));
-  const eyes=[];for(const x of[-.115,.115]){const e=new T.Group();e.position.set(x*1.03,.2,.262);e.rotation.y=x*2.4;e.add(mesh(ball,blk,null,[.042,.058,.026]),mesh(ball,new T.MeshBasicMaterial({color:0xffffff}),[.014,.022,.022],[.014,.016,.008]));head.add(e);eyes.push(e)}
-  const ears=[];for(const x of[-1,1]){const e=new T.Group();e.position.set(x*(fox?.185:.11),fox?.34:.38,0);
-    if(fox){e.add(mesh(new T.ConeGeometry(.115,.25,20),fur,[0,.08,0],[1,1,.6]),mesh(new T.ConeGeometry(.07,.17,18),dark,[0,.07,.035],[1,1,.45]));e.rotation.z=-x*.22}
-    else{e.add(mesh(cap(.072,.26),fur,[0,.17,0],[1,1,.62]),mesh(cap(.04,.22),pink,[0,.17,.05],[1,1,.5]));e.rotation.z=-x*.16}head.add(e);ears.push(e)}
-  const limb=(x,y,r,l,m,m2)=>{const g=new T.Group();g.position.set(x,y,0);g.add(mesh(cap(r,l),m,[0,-l/2,0]),mesh(ball,m2,[0,-l-.02,r*.35],[r*1.3,r*1.05,r*1.6]));return g};
-  const arms=[-1,1].map(x=>{const a=limb(x*.235,.2,.058,.17,vest,fox?dark:pale);body.add(a);return a}),legs=[-1,1].map(x=>{const a=limb(x*.115,-.08,.075,.17,fur,fox?dark:pale);body.add(a);return a});
-  const tail=new T.Group();tail.position.set(0,-.02,-.19);if(fox){const tf=F(0xee7426,.11),tp=F(0xfff0de,.1);tail.add(mesh(ball,tf,[0,.05,-.12],[.09,.09,.15]),mesh(ball,tf,[0,.13,-.28],[.135,.135,.19]),mesh(ball,tp,[0,.22,-.42],[.1,.1,.13]));tail.rotation.x=.5}else tail.add(mesh(ball,F(0xffffff,.09),[0,.02,-.05],.105));body.add(tail);
-  {const pk=M(fox?0xe8b04a:0xe2574a,{roughness:.8}),q=new T.Group();q.position.set(0,.17,-.235);q.add(mesh(new T.CapsuleGeometry(.125,.1,10,22),pk,null,[1.05,.9,.62]),mesh(new T.CapsuleGeometry(.05,.2,8,16),M(fox?0x3f78c9:0x8a5c3a),[0,.16,0],null));q.children[1].rotation.z=Math.PI/2;for(const x of[-.12,.12]){const k=mesh(new T.TorusGeometry(.155,.022,8,22,Math.PI),strap,[x,.0,.09]);k.rotation.y=-Math.PI/2;q.add(k)}body.add(q)}
-  let run=0,sqv=0,sqs=0,face=0,blink=2,wasG=1,vyP=0;const mix=(o,k,v,r)=>o[k]+=(v-o[k])*r;
-  // st: 상태, q: {rx,ry(줄 방향)} , t: 시간
-  function update(st,dt,t,mate){const r=1-Math.exp(-14*dt),g=st.on!==-1,hang=st.hk>=0,dg=st.dg,sp=Math.hypot(st.vx,st.vz);
-    {let w=dg&&mate?Math.atan2(mate.dx,mate.dz):st.br&&st.rl&&mate?Math.atan2(mate.dx,mate.dz):st.f*Math.PI/4;w-=face;w-=Math.round(w/(Math.PI*2))*Math.PI*2;face+=w*(1-Math.exp(-13*dt))}root.rotation.y=face;
-    if(g&&!wasG)sqv-=Math.min(5,1.5+Math.abs(vyP)*.28);if(!g&&wasG&&st.vy>5)sqv+=3.2;wasG=g;vyP=st.vy;
-    sqv+=(-sqs*210-sqv*15)*dt;sqs=Math.max(-.35,Math.min(.35,sqs+sqv*dt));sq.scale.set(1-sqs*.5,1+sqs,1-sqs*.5);
-    run+=sp*dt*2.7;const c=Math.sin(run),mv=g&&!st.rl?Math.min(1,sp/4):0;
-    let lx=[c*.95*mv,-c*.95*mv],ax=[-c*.9*mv,c*.9*mv],az=[-.28,.28],by=.36+Math.abs(Math.cos(run))*.05*mv+(mv<.1&&g?Math.sin(t*2.4+kind)*.008:0),bx=mv*.14,hx=-mv*.08,rz=0;
-    if(!g&&!hang&&!dg){const up=st.vy>0;ax=up?[-2.7,-2.7]:[-2.2,-2.2];az=up?[-.35,.35]:[-1.1,1.1];lx=up?[.6,-.5]:[-.35,.35];hx=up?-.18:.2}
-    if(st.br&&st.rl){by=.27;bx=-.32;ax=[-1.35,-1.35];az=[.16,-.16];lx=[-.85,-.55];hx=.24;if(st.rl){const w=Math.sin(t*13);ax=[-1.35+w*.35,-1.35-w*.35];bx=-.36+w*.04}}
-    if(hang){ax=[-3.05,-3.05];az=[-.1,.1];lx=[Math.sin(t*2)*.18,-Math.sin(t*2)*.18];hx=-.2}
-    if(dg&&mate){bx=Math.min(.7,Math.atan2(Math.hypot(mate.dx,mate.dz),Math.max(.3,mate.dy))*.6);const w=st.rl?Math.sin(t*12)*.35:0;ax=[-2.95+w,-2.95-w];az=[.12,-.12];lx=[.25+Math.sin(t*3)*.25,-.1-Math.sin(t*3)*.25];hx=-.32}
-    for(const i of[0,1]){mix(legs[i].rotation,'x',lx[i],r);mix(arms[i].rotation,'x',ax[i],r);mix(arms[i].rotation,'z',az[i],r)}
-    mix(body.position,'y',by,r);mix(body.rotation,'x',bx,r);mix(sq.rotation,'z',rz,r);mix(head.rotation,'x',hx,r);
-    const flop=Math.max(-1,Math.min(1,st.vy*.05));for(const e of ears)mix(e.rotation,'x',(fox?.1:.55)*-flop-(mv*.18),r*.5);mix(tail.rotation,'y',Math.sin(t*(g&&mv?11:3))*.28,r);mix(tail.rotation,'x',(fox?.5:0)+flop*.6,r*.5);
-    blink-=dt;if(blink<0)blink=2+Math.random()*3;const b=blink<.12?.1:1;for(const e of eyes)e.scale.y=b}
-  return{root,update,color:COLORS[kind]}}
+// 사람 둘: Microsoft Rocketbox(MIT) 모델과 모션 캡처 걷기·달리기. 뛰기·매달리기·당기기는 손발 목표 자리로 자세를 만든다
+import * as T from 'three';import {A} from './assets.js';import {kitMat,patch,MT} from './mat.js';import {rbox,part,join,tor,cyl} from './props.js';
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),cl=(v,a,b)=>v<a?a:v>b?b:v;
+export const COLORS=[0xff8a3c,0x5aa9ff],K=.735; // K: 1미터 = 게임 길이
+const tq=Q(),tp=Q(),ti=Q(),ta=Q(),I=Q(),v0=V(),v1=V(),v2=V(),v3=V(),d0=V(),d1=V(),po=V(),el=V(),AZ=V(0,0,1),AX=V(1,0,0);
+const wp=(b,v)=>v.setFromMatrixPosition(b.matrixWorld),wq=(b,q)=>q.setFromRotationMatrix(b.matrixWorld),wm=b=>{for(const o of b.sub){o.matrix.compose(o.position,o.quaternion,o.scale);o.matrixWorld.multiplyMatrices(o.parent.matrixWorld,o.matrix)}};
+class Rig{constructor(d){this.bones=d.bones.map(b=>{const o=new T.Bone();o.name=b[0];o.position.set(b[2],b[3],b[4]);o.quaternion.set(b[5],b[6],b[7],b[8]);return o});this.B={};this.g=new T.Group();d.bones.forEach((b,i)=>{this.B[b[0]]=this.bones[i];(b[1]<0?this.g:this.bones[b[1]]).add(this.bones[i])});this.rest=this.bones.map(b=>b.quaternion.clone());for(const b of this.bones){b.sub=[];b.traverse(o=>b.sub.push(o))}this.g.updateMatrixWorld(true);this.sk=new T.Skeleton(this.bones);this.N=this.bones.length;this.pos=V();this.fin=this.bones.map(b=>/Finger/.test(b.name))}
+  clip(n,t,w,first){if(w<=.001&&!first)return;const c=A.pj.clips[n],q=c.Q??=new Int16Array(A.pb,c.q,c.F*this.N*4),P=c.T??=new Float32Array(A.pb,c.t,c.F*3);t=((t%1)+1)%1*c.F;const a=t|0,b=(a+1)%c.F,f=t-a;for(let i=0;i<this.N;i++){if(this.fin[i])continue;const p=(a*this.N+i)*4,r=(b*this.N+i)*4,s=(q[p]*q[r]+q[p+1]*q[r+1]+q[p+2]*q[r+2]+q[p+3]*q[r+3]<0?-1:1)*f,x=q[p]*(1-f)+q[r]*s,y=q[p+1]*(1-f)+q[r+1]*s,z=q[p+2]*(1-f)+q[r+2]*s,v=q[p+3]*(1-f)+q[r+3]*s,l=1/Math.sqrt(x*x+y*y+z*z+v*v);tq.set(x*l,y*l,z*l,v*l);first?this.bones[i].quaternion.copy(tq):this.bones[i].quaternion.slerp(tq,w)}
+    v0.set(P[a*3]*(1-f)+P[b*3]*f,P[a*3+1]*(1-f)+P[b*3+1]*f,P[a*3+2]*(1-f)+P[b*3+2]*f);first?this.pos.copy(v0):this.pos.lerp(v0,w)}
+  rotW(b,q){wq(b.parent,tp);ti.copy(tp).invert();b.quaternion.premultiply(ti.multiply(q).multiply(tp));wm(b)}
+  // 뼈 b 에서 child 로 가는 방향을 dir 로 돌린다
+  aim(b,child,dir){wp(b,v0);wp(child,v1);d1.copy(v1).sub(v0).normalize();this.rotW(b,ta.setFromUnitVectors(d1,dir))}
+  // 두 마디(팔·다리)를 목표 자리로 w 만큼 뻗는다. pole: 팔꿈치·무릎이 향할 쪽
+  ik(a,b,c,tg,pole,w){if(w<.01)return;const X=this.B[a],Y=this.B[b],Z=this.B[c];wp(X,v0);wp(Y,v1);wp(Z,v2);const l1=v0.distanceTo(v1),l2=v1.distanceTo(v2);v3.copy(v2).lerp(tg,w);d0.copy(v3).sub(v0);let l=d0.length();const m=(l1+l2)*.995;if(l>m){d0.multiplyScalar(m/l);l=m}l=Math.max(l,.12);d0.normalize();const co=cl((l1*l1+l*l-l2*l2)/(2*l1*l),-1,1),si=Math.sqrt(1-co*co);
+    // 지금 굽은 쪽과 원하는 쪽을 섞는다
+    po.copy(v1).sub(v0);po.addScaledVector(d0,-po.dot(d0)).normalize().lerp(pole,w);po.addScaledVector(d0,-po.dot(d0)).normalize();el.copy(v0).addScaledVector(d0,l1*co).addScaledVector(po,l1*si);const tx=v3.copy(v0).addScaledVector(d0,l).clone();this.aim(X,Y,v2.copy(el).sub(v0).normalize().clone());wp(Y,v1);this.aim(Y,Z,v2.copy(tx).sub(v1).normalize().clone())}
+  curl(S,k){if(this['c'+S]===k)return;this['c'+S]=k;const A1=[[.35,.5,.3],[1.05,1.25,.8]];for(let f=1;f<5;f++)for(let j=0;j<3;j++){const b=this.B[`${S}_Finger${f}${j||''}`];if(b)b.quaternion.copy(this.rest[this.bones.indexOf(b)]).multiply(tq.setFromAxisAngle(AZ,A1[0][j]+(A1[1][j]-A1[0][j])*k))}}}
+const skin=(i)=>{const c=patch(new T.MeshStandardMaterial({map:A[`p${i}c`],roughness:1}),{key:'person',fHead:'uniform sampler2D pN;vec3 gP;',fCol:'gP=texture2D(pN,vMapUv).rgb;',fRough:'roughnessFactor=gP.b;',fNorm:'normal=mapN(normal,vMapUv,(gP.xy-.5)*vec2(2.,-2.));',fEnd:'{float f=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);outgoingLight+=uAmb*f*.35*(.4+.6*saturate(vWN.y+.5));}'}),old=c.onBeforeCompile;c.onBeforeCompile=s=>{old(s);s.uniforms.pN={value:A[`p${i}n`]}};c.customProgramCacheKey=()=>'person'+i;return c};
+function geo(d){const g=new T.BufferGeometry(),b=A.pb,n=d.nv;g.setAttribute('position',new T.BufferAttribute(Float32Array.from(new Int16Array(b,d.pos,n*4),v=>v/32767*2.2),4));const P=new Float32Array(n*3),N=new Float32Array(n*3),p=new Int16Array(b,d.pos,n*4),q=new Int8Array(b,d.nor,n*4);for(let i=0;i<n;i++)for(let j=0;j<3;j++){P[i*3+j]=p[i*4+j]/32767*2.2;N[i*3+j]=q[i*4+j]/127}g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(b,d.uv,n*2),2,true));g.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(b,d.si,n*4),4));g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(b,d.sw,n*4),4,true));g.setIndex(new T.BufferAttribute(new Uint16Array(b,d.ix,d.ni[0]+d.ni[1]),1));g.addGroup(0,d.ni[0],0);g.addGroup(d.ni[0],d.ni[1],1);return g}
+let gear;
+// 배낭과 안전띠: 멀리서도 누구인지 알아보게 색이 다르다
+function pack(kind){const c=[0xe0661c,0x1f63b4][kind],d=[0x8f3d10,0x143f75][kind],k=0x23252b,P=MT.cloth,X=Math.PI/2;gear||=kitMat();const a=[part(rbox(.30,.42,.17,.075),c,[0,0,0],[0,0,0],1,P),part(rbox(.27,.13,.19,.06),d,[0,.215,-.005],[0,0,0],1,P),part(rbox(.21,.2,.075,.035),d,[0,-.08,-.105],[0,0,0],1,P),part(rbox(.045,.4,.02,.008),k,[-.085,.02,-.1],[.08,0,0],1,P),part(rbox(.045,.4,.02,.008),k,[.085,.02,-.1],[.08,0,0],1,P),part(new T.CapsuleGeometry(.062,.3,8,20),k,[0,-.265,-.01],[0,0,X],1,P),part(cyl(.036,.22,.036,18),0xb9c2c9,[.172,-.08,0],[0,0,0],1,MT.steel),part(tor(.1,.012),[0xd8d2c0,0xd23a2a][kind],[0,.05,-.125],[0,0,0],[.7,1.1,1],MT.cloth)];
+  for(const s of[-1,1])a.push(part(new T.TorusGeometry(.17,.02,8,26,Math.PI*1.02),k,[s*.12,.03,.065],[0,-X,0],[.95,1.18,1.6],P));const m=new T.Mesh(join(a),gear);
+  const b=new T.Mesh(join([part(tor(.165,.024),c,[0,0,0],[X,0,0],[1.02,.78,1.5],P),part(tor(.028,.007),0xc8ccd2,[0,-.01,.145],[0,X,0],[1,1.4,1],MT.steel),...[-1,1].map(s=>part(tor(.098,.013),c,[s*.09,-.15,.0],[X,s*.18,0],[1,.98,1.3],P))]),gear);for(const o of[m,b]){o.castShadow=true;o.matrixAutoUpdate=false;o.frustumCulled=false}return[m,b]}
+export function makeChar(kind){const D=A.pj.men[kind],R=new Rig(D),B=R.B,root=new T.Group(),body=new T.Group(),hair=patch(new T.MeshStandardMaterial({map:A[`p${kind}o`],alphaTest:.35,alphaToCoverage:true,side:T.DoubleSide,roughness:.62}),{key:'hair'}),M=new T.SkinnedMesh(geo(D),[skin(kind),hair]);M.bindMode='detached';M.bind(R.sk,new T.Matrix4());M.frustumCulled=false;M.castShadow=true;M.receiveShadow=true;root.add(body);body.add(M);body.scale.setScalar(K);
+  const[pk,hb]=pack(kind);body.add(pk,hb);R.curl('L',.12);R.curl('R',.12);
+  // 배낭 자리: 처음 자세에서 등뼈에 맞춰 둔다
+  const s2=wp(B.Spine2,V()),pv=wp(B.Pelvis,V()),oP=B.Spine2.matrixWorld.clone().invert().multiply(new T.Matrix4().makeTranslation(0,s2.y-.03,s2.z-(kind?.185:.2))),oH=B.Pelvis.matrixWorld.clone().invert().multiply(new T.Matrix4().makeTranslation(0,pv.y+.03,pv.z+.005));
+  const w={air:0,fall:0,hang:0,dg:0,haul:0,slip:0,run:0,fast:0,mv:0},mix=(k,v,r)=>w[k]+=(v-w[k])*r;let ph=0,idle=kind*.4,face=0,dip=0,dv=0,wasG=true,vyP=0,lean=0,side=0,tl=0,lp=0;const har=V(0,.72,0),HL=V(),HR=V(),FL=V(),FR=V(),pl=V(),dr=V(),e0=new T.Euler();
+  function update(st,dt,t,mate){dt=Math.min(dt,.05);const g=st.on!==-1,hang=st.hk>=0,dg=!!st.dg&&!g,sp=Math.hypot(st.vx,st.vz)/K,slip=!!st.sl,haul=g&&!!st.br&&!!st.rl,toM=mate&&(dg||haul||slip),r=1-Math.exp(-14*dt),r2=1-Math.exp(-9*dt);
+    {let a=toM?Math.atan2(mate.dx,mate.dz):st.f*Math.PI/4;a-=face;a-=Math.round(a/(Math.PI*2))*Math.PI*2;const d=a*(1-Math.exp(-12*dt));face+=d;side+=(cl(d/Math.max(dt,.004)*.03,-.16,.16)*Math.min(1,sp/5)-side)*r2}root.rotation.y=face;
+    if(g&&!wasG){dv-=cl(Math.abs(vyP)*.16,.5,2);lp=1}wasG=g;vyP=st.vy;dv+=(-dip*170-dv*17)*dt;dip=cl(dip+dv*dt,-.32,.04);lp*=Math.exp(-7*dt);
+    const mv=g&&!haul&&!slip?cl(sp/1.2,0,1):0;mix('mv',mv,r);mix('run',cl((sp-1.7)/1.6,0,1),r);mix('fast',cl((sp-3.6)/2.2,0,1),r);mix('air',!g&&!hang&&!dg?1:0,g?r*1.3>1?1:r*1.3:r);mix('fall',st.vy<-1.5?1:0,r2);mix('hang',hang?1:0,r);mix('dg',dg?1:0,r2);mix('haul',haul?1:0,r2);mix('slip',slip&&g?1:0,r);
+    const str=1.49*(1-w.run)+2.36*w.run*(1-w.fast)+3.45*w.fast;if(g)ph+=sp/str*dt*.94;idle+=dt/11.6;
+    R.clip('idle',idle,1,true);R.clip('walk',ph,w.mv);R.clip('run',ph,w.run*w.mv);R.clip('fast',ph,w.fast*w.mv);
+    const off=1-w.air,G=B.root;G.position.copy(R.pos);G.position.x*=.6;G.position.z=0;
+    R.g.updateMatrixWorld(true);wp(B.L_Foot,FL);wp(B.R_Foot,FR);
+    // 몸 기울기·웅크림
+    let bend=w.fast*w.mv*.13,low=dip*(1-w.air)*(g?1:0);if(w.haul>.01||w.slip>.01){low-=.17*w.haul+.2*w.slip;bend-=.30*w.haul+.52*w.slip}const air=w.air*(1-w.dg)*(1-w.hang);bend+=air*(w.fall?.10*(1-w.fall)-.02:.1);
+    G.position.y+=low;R.g.updateMatrixWorld(true);R.rotW(G,ta.setFromAxisAngle(AX,bend*.55));if(Math.abs(side)>.004)R.rotW(G,ta.setFromAxisAngle(AZ,-side));R.rotW(B.Spine1,ta.setFromAxisAngle(AX,bend*.5+lp*.16*(g?1:0)+(low<0?-low*.5:0)));
+    const px=wp(B.Pelvis,v0).x,py=v0.y,pz=v0.z,rl=st.rl?1:0;
+    if(air>.01){const u=1-w.fall,a=Math.sin(t*9+kind)*w.fall;// 뛰어오를 때: 한쪽 무릎을 들고 두 팔을 위로. 떨어질 때: 팔을 벌리고 발을 아래로
+      HL.set(.33+.27*w.fall,py+.62+.12*u+a*.06,pz+.34*u+.12);HR.set(-.33-.27*w.fall,py+.5+.3*u*.6-a*.06,pz+.30*u+.1);R.ik('L_UpperArm','L_Forearm','L_Hand',HL,pl.set(.7,-.5,-.6).normalize(),air);R.ik('R_UpperArm','R_Forearm','R_Hand',HR,pl.set(-.7,-.5,-.6).normalize(),air);
+      R.ik('L_Thigh','L_Calf','L_Foot',v3.set(.1,py-.50-.16*w.fall,pz+.30*u+.16*w.fall+a*.08).clone(),pl.set(.12,.1,1).normalize(),air);R.ik('R_Thigh','R_Calf','R_Foot',v3.set(-.11,py-.70-.02*w.fall,pz-.30*u-.04*w.fall-a*.08).clone(),pl.set(-.12,0,1).normalize(),air)}
+    else if(g&&(low<-.004||w.haul>.01||w.slip>.01)){const h=Math.max(w.haul,w.slip);// 발은 땅에 붙이고 무릎을 굽힌다
+      FL.lerp(v3.set(.16,FL.y,.34),h);FR.lerp(v3.set(-.17,FR.y,-.16+.2*w.slip),h);if(w.slip){FL.x+=Math.sin(t*23)*.03;FR.x+=Math.sin(t*21)*.03}R.ik('L_Thigh','L_Calf','L_Foot',FL,pl.set(.15,.1,1).normalize(),1);R.ik('R_Thigh','R_Calf','R_Foot',FR,pl.set(-.15,.1,1).normalize(),1)}
+    if(w.hang>.01){const s=Math.sin(t*1.9)*.07;HL.set(.13,2.12,.05);HR.set(-.13,2.12,.05);R.ik('L_UpperArm','L_Forearm','L_Hand',HL,pl.set(1,-.2,-.3).normalize(),w.hang);R.ik('R_UpperArm','R_Forearm','R_Hand',HR,pl.set(-1,-.2,-.3).normalize(),w.hang);R.ik('L_Thigh','L_Calf','L_Foot',v3.set(.09,py-.76,pz+.1+s).clone(),pl.set(.1,0,1).normalize(),w.hang);R.ik('R_Thigh','R_Calf','R_Foot',v3.set(-.09,py-.68,pz-.14-s).clone(),pl.set(-.1,0,1).normalize(),w.hang)}
+    // 줄을 잡는 자세: 매달림·당김·끌려감. 손은 줄이 뻗는 방향에 놓인다
+    const gr=Math.max(w.dg,w.haul,w.slip);if(gr>.01&&mate){const h=Math.hypot(mate.dx,mate.dz),l=Math.hypot(h,mate.dy)||1;dr.set(0,mate.dy/l,h/l);wp(B.Spine2,v1);const cy=v1.y+.02,cz=v1.z,c=Math.sin(t*(slip?7:9)+(rl?0:1.2)),k=rl?c*.17:.05,b0=dg?.34:.36;HL.set(.045,cy+dr.y*(b0+.16+k),cz+.16+dr.z*(b0+.12+k)-dr.y*.04);HR.set(-.045,cy+dr.y*(b0-.1-k),cz+.16+dr.z*(b0-.06-k)-dr.y*.04);R.ik('L_UpperArm','L_Forearm','L_Hand',HL,pl.set(.8,-.6,-.2).normalize(),gr);R.ik('R_UpperArm','R_Forearm','R_Hand',HR,pl.set(-.8,-.6,-.2).normalize(),gr);
+      if(w.dg>.01){const s=Math.sin(t*2.3+kind)*.1,j=rl?Math.sin(t*9)*.14:0;R.ik('L_Thigh','L_Calf','L_Foot',v3.set(.12,py-.62+j,pz+.22+s).clone(),pl.set(.2,.2,1).normalize(),w.dg);R.ik('R_Thigh','R_Calf','R_Foot',v3.set(-.12,py-.70-j,pz-.02-s).clone(),pl.set(-.2,.1,1).normalize(),w.dg)}}
+    const grip=Math.max(w.hang,gr)>.5?1:.12;R.curl('L',grip);R.curl('R',grip);
+    // 고개: 위로 갈 때는 위를, 떨어질 때는 아래를 본다
+    {const h=air*(w.fall*.38-(1-w.fall)*.3)-w.hang*.35-w.dg*.45-bend*.5+(low<0?low*.6:0);if(Math.abs(h)>.01)R.rotW(B.Head,ta.setFromAxisAngle(AX,h))}
+    // 매달리면 몸이 줄 쪽으로 눕는다
+    lean+=((dg&&mate?Math.min(.62,Math.atan2(Math.hypot(mate.dx,mate.dz),Math.max(.3,mate.dy))*.55):0)-lean)*r2;body.rotation.x=lean;body.position.y=-w.hang*.42+w.dg*.05;
+    pk.matrix.multiplyMatrices(B.Spine2.matrixWorld,oP);hb.matrix.multiplyMatrices(B.Pelvis.matrixWorld,oH);M.boundingSphere=null;
+    wp(B.Pelvis,v0);v0.z+=.15;v0.applyAxisAngle(AX,lean).multiplyScalar(K);v0.y+=body.position.y;har.copy(v0).applyAxisAngle(d1.set(0,1,0),root.rotation.y)}
+  return{root,update,har,R,color:COLORS[kind]}}

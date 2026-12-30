@@ -1,0 +1,2 @@
+import {load,THREE} from '../../solbreak/tools/fbx.mjs';
+for(const f of['Male_Adult_10','Female_Adult_04']){const o=load(`downloads/rocketbox/${f}/${f}.fbx`);o.updateMatrixWorld(true);o.traverse(x=>{if(x.isSkinnedMesh)console.log(f,x.name,x.geometry.attributes.position.count/3,[].concat(x.material).map(m=>m.name),JSON.stringify(x.geometry.groups))});const b=new THREE.Box3().setFromObject(o);console.log(b.min.toArray().map(v=>v|0),b.max.toArray().map(v=>v|0))}
