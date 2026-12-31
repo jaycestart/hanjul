@@ -1,5 +1,5 @@
 // 뒤에서 따라가는 시점으로 그린다. 모든 것을 앞뒤가 뒤집힌 묶음 W 안에 넣어, 물리와 같은 좌표(+z 가 앞)를 그대로 쓴다
-import * as T from 'three';import {gpuWatch} from './gpuwatch.js';import {makeChar} from './chars.js';import {obstacle,KIT,SPECIAL,iceSlab,rbox,part,join,cyl,sph,tor,boulder} from './props.js';import {PHONE,U,noiseTex,kitMat,rimMat,patch,MT as M_,FOG} from './mat.js';import {A as AS} from './assets.js';import {Post} from './post.js';import {makeWorld,clouds} from './world.js';
+import * as T from 'three';import {gpuWatch} from './gpuwatch.js';import {makeChar} from './chars.js';import {freeBoxes,obstacle,KIT,SPECIAL,iceSlab,rbox,part,join,cyl,sph,tor,boulder} from './props.js';import {PHONE,U,noiseTex,kitMat,rimMat,patch,MT as M_,FOG} from './mat.js';import {A as AS} from './assets.js';import {Post} from './post.js';import {makeWorld,clouds} from './world.js';
 import {PL,HOOK,SPIKE,WIND,COIN,FLAG,PLATE,SIGN,LIFT,ZONE,BALL,TOP} from './level.js';import {CRK,plX,plY,plZ,hkAt,solid,zapOn,windOn,ballAt,H,ahead} from './sim.js';
 const TAU=Math.PI*2,cl=(v,a,b)=>v<a?a:v>b?b:v;
 const LOOK=[ // dk 하늘 사진(0 낮 1 저녁 2 우주), tn 하늘 색조, mid 하늘빛, bot 지평선빛, 안개(색·짙기), 햇빛, 하늘빛 세기
@@ -38,7 +38,7 @@ export function makeView(canvas){
   // ---- 장애물 ----
   const near=[],MT={},mat=(k,o,r)=>MT[k]||=rimMat(o,r),plats=[],arGeo=(()=>{const s=new T.Shape();s.moveTo(.26,0);s.lineTo(-.1,.42);s.lineTo(-.28,.42);s.lineTo(.04,0);s.lineTo(-.28,-.42);s.lineTo(-.1,-.42);return new T.ShapeGeometry(s)})(),ballG=new T.SphereGeometry(1,20,14);
   for(const o of PL){if(o.ground)continue;const g=new T.Group(),sp=o.cr?'cr':o.conv?'cv':o.zap?'zp':o.ice?'ice':o.link>=0?'ln':o.lift>=0?'lf':o.mv?'mv':o.spring?'sp':o.goal?'goal':'';let bm=vc,geo;
-    if(sp==='ln'){bm=rimMat({color:0x79e0ff,emissive:0x2aa7ff,emissiveIntensity:.9,transparent:true,opacity:.3,roughness:.2},1.2);geo=rbox(o.w,.36,o.d,.12);geo.translate(0,-.18,0)}
+    if(sp==='ln'){bm=rimMat({color:0x79e0ff,emissive:0x2aa7ff,emissiveIntensity:.9,transparent:true,opacity:.3,roughness:.2},1.2);geo=rbox(o.w,.36,o.d,.12).clone();geo.translate(0,-.18,0)}
     else if(sp==='ice'){bm=mat('ice',{color:0xa9cfe2,roughness:.1,envMapIntensity:1.4,transparent:true,opacity:.9},1);geo=join(iceSlab(o.w,o.d))}
     else geo=sp==='goal'?join(KIT.moon(o.w,o.d),.3):sp?join(SPECIAL[sp](o.w,o.d),.34):obstacle(o);
     const b=new T.Mesh(geo,bm);b.castShadow=sp!=='ln';b.receiveShadow=true;g.add(b);let ex=null;
@@ -77,7 +77,7 @@ export function makeView(canvas){
   const QK='hanjul_q';let q0=0;try{q0=+localStorage[QK]||0}catch{}let pr=Math.min(maxPR,q0?q0:Math.sqrt((phone?.9e6:1.7e6)/(innerWidth*innerHeight))),avg=16.7,qt=0,dirty=true;const size=()=>{dirty=true};addEventListener('resize',size);const resize=()=>{dirty=false;R.setPixelRatio(pr);R.setSize(innerWidth,innerHeight,false);post.size(innerWidth,innerHeight,pr);cam.aspect=innerWidth/innerHeight};
   const C={x:0,y:0,z:0,d:6,h:2.6,ty:0,mx:0,my:0,mz:0,ready:false},mixC=(o,k,a,b,t)=>o.copy(Cx[a][k]).lerp(Cx[b][k],t),D=(k,v,r)=>C[k]+=(v-C[k])*r;let wind=0,ropeInit=false,flash=0,shake=0,menuK=1,bolt=0,envZ=-1,fc=0,shT=-1;const Mx=new T.Matrix4(),Q0=new T.Quaternion(),S0=new T.Vector3(),sp=new T.Vector3();
   const inOb=(o,x,z,tk,m=.25)=>Math.abs(x-plX(o,tk))<o.w/2+m&&Math.abs(z-o.z)<o.d/2+m;
-  const view={setPR:v=>{pr=v;dirty=true},sun,sky,world,gt:k=>gw.peek(k),cam,chars,burst,v3,R,C,W,scene:sc,post,flash:()=>flash=1,shake:v=>shake=Math.max(shake,v),snap:()=>{C.ready=false;ropeInit=false},
+  freeBoxes();const view={setPR:v=>{pr=v;dirty=true},sun,sky,world,gt:k=>gw.peek(k),cam,chars,burst,v3,R,C,W,scene:sc,post,flash:()=>flash=1,shake:v=>shake=Math.max(shake,v),snap:()=>{C.ready=false;ropeInit=false},
     draw(s,q,tk,dt,now,o={}){const one=!!s.one;const r=v=>1-Math.exp(-v*dt),menu=!!o.menu,me=o.mine>=0?o.mine:0,a=q[0],b=q[1],p=q[me],m=q[1-me],ps=s.p[me];menuK+=((menu?1:0)-menuK)*r(3);U.uT.value=now;
       // ---- 시점: 네온 닌자처럼 등 뒤에서 앞을 본다. 친구가 멀어지면 물러나고, 아래에 매달리면 내려다본다 ----
       const asp=innerWidth/innerHeight,tall=asp<.8;let dx=m.x-p.x,dy=m.y-p.y,dz=m.z-p.z;const sep=Math.hypot(dx,dy,dz),kf=Math.min(.42,2.4/Math.max(.1,sep));
