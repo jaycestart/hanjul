@@ -26,7 +26,7 @@ export function makeChar(kind){const D=A.pj.men[kind],R=new Rig(D),B=R.B,root=ne
   const[pk,hb]=pack(kind);body.add(pk,hb);R.curl('L',.12);R.curl('R',.12);
   // 배낭 자리: 처음 자세에서 등뼈에 맞춰 둔다
   const s2=wp(B.Spine2,V()),pv=wp(B.Pelvis,V()),oP=B.Spine2.matrixWorld.clone().invert().multiply(new T.Matrix4().makeTranslation(0,s2.y-.03,s2.z-(kind?.185:.2))),oH=B.Pelvis.matrixWorld.clone().invert().multiply(new T.Matrix4().makeTranslation(0,pv.y+.03,pv.z+.005));
-  const w={air:0,fall:0,hang:0,dg:0,haul:0,slip:0,run:0,fast:0,mv:0},mix=(k,v,r)=>w[k]+=(v-w[k])*r;let ph=0,idle=kind*.4,face=0,dip=0,dv=0,wasG=true,vyP=0,lean=0,side=0,tl=0,lp=0;const har=V(0,.72,0),HL=V(),HR=V(),FL=V(),FR=V(),pl=V(),dr=V(),e0=new T.Euler();
+  const w={air:0,fall:0,hang:0,dg:0,haul:0,slip:0,run:0,fast:0,mv:0},mix=(k,v,r)=>w[k]+=(v-w[k])*r;let flip=0,fl0=0,ph=0,idle=kind*.4,face=0,dip=0,dv=0,wasG=true,vyP=0,lean=0,side=0,tl=0,lp=0;const har=V(0,.72,0),HL=V(),HR=V(),FL=V(),FR=V(),pl=V(),dr=V(),e0=new T.Euler();
   function update(st,dt,t,mate){dt=Math.min(dt,.05);const g=st.on!==-1,hang=st.hk>=0,dg=!!st.dg&&!g,sp=Math.hypot(st.vx,st.vz)/K,slip=!!st.sl,haul=g&&!!st.br&&!!st.rl,toM=mate&&(dg||haul||slip),r=1-Math.exp(-14*dt),r2=1-Math.exp(-9*dt);
     {let a=toM?Math.atan2(mate.dx,mate.dz):st.f*Math.PI/4;a-=face;a-=Math.round(a/(Math.PI*2))*Math.PI*2;const d=a*(1-Math.exp(-12*dt));face+=d;side+=(cl(d/Math.max(dt,.004)*.03,-.16,.16)*Math.min(1,sp/5)-side)*r2}root.rotation.y=face;
     if(g&&!wasG){dv-=cl(Math.abs(vyP)*.16,.5,2);lp=1}wasG=g;vyP=st.vy;dv+=(-dip*170-dv*17)*dt;dip=cl(dip+dv*dt,-.32,.04);lp*=Math.exp(-7*dt);
@@ -52,7 +52,9 @@ export function makeChar(kind){const D=A.pj.men[kind],R=new Rig(D),B=R.B,root=ne
     // 고개: 위로 갈 때는 위를, 떨어질 때는 아래를 본다
     {const h=air*(w.fall*.38-(1-w.fall)*.3)-w.hang*.35-w.dg*.45-bend*.5+(low<0?low*.6:0);if(Math.abs(h)>.01)R.rotW(B.Head,ta.setFromAxisAngle(AX,h))}
     // 매달리면 몸이 줄 쪽으로 눕는다
-    lean+=((dg&&mate?Math.min(.62,Math.atan2(Math.hypot(mate.dx,mate.dz),Math.max(.3,mate.dy))*.55):0)-lean)*r2;body.rotation.x=lean;body.position.y=-w.hang*.42+w.dg*.05;
+    lean+=((dg&&mate?Math.min(.62,Math.atan2(Math.hypot(mate.dx,mate.dz),Math.max(.3,mate.dy))*.55):0)-lean)*r2;body.rotation.x=lean;body.position.y=-w.hang*.42+w.dg*.05;body.position.z=0;
+    // 이단 점프: 앞으로 한 바퀴 돈다
+    if((st.fl||0)>fl0)flip=1;fl0=st.fl||0;if(g||hang)flip=0;if(flip>0){flip=Math.max(0,flip-dt/.44);const u=1-flip,e=u*u*(3-2*u)*Math.PI*2;body.rotation.x+=e;body.position.y+=.72-.72*Math.cos(e);body.position.z=-.72*Math.sin(e)}
     pk.matrix.multiplyMatrices(B.Spine2.matrixWorld,oP);hb.matrix.multiplyMatrices(B.Pelvis.matrixWorld,oH);M.boundingSphere=null;
     wp(B.Pelvis,v0);v0.z+=.15;v0.applyAxisAngle(AX,lean).multiplyScalar(K);v0.y+=body.position.y;har.copy(v0).applyAxisAngle(d1.set(0,1,0),root.rotation.y)}
   return{root,update,har,R,color:COLORS[kind]}}

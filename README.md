@@ -10,6 +10,8 @@ https://jaycestart.github.io/hanjul/
 
 ## 시험
 - `node tools/climb.mjs` 깃발마다 다음 깃발까지 오를 수 있는지(약 20초). `SOLO=1` 이면 혼자 하기
+- 줄 없이 혼자(`s.one`): 둘째 사람을 첫째와 겹쳐 두고 줄을 끈다. 이단 점프(dj), 단추는 4초(HOLD), 승강기는 탄 쪽이 올라감. 저장은 `sv.one` 에 따로, 랭킹 점수는 안 보냄
+- `node tools/one.mjs` 줄 없이 혼자: 발판마다 성공 비율과 땅에서 달까지 한 번에(→ route-one.json) · `shot.mjs tools/onekeys.mjs` 진짜 화면으로
 - `node tools/pair.mjs [깃발]` 사람처럼 차례대로 오르며 컴퓨터 친구와 함께 오르는지 · `follow.mjs` 모든 발판에서 친구가 따라오는 시간 · `alone.mjs` 무작위로 찾기
 - `node tools/lag.mjs` 지연을 흉내 내 두 기기가 같은지
 - `SET=0|1|2|3 node tools/net.mjs tools/net2.mjs <폴더>` 진짜 연결로 두 화면(넷을 동시에 돌리면 약 1분). climb 를 먼저 돌려 route.json 을 새로 만들 것

@@ -1,6 +1,6 @@
 // 진짜 키보드로 혼자 하기: 걷기·점프·캐릭터 바꾸기·버티기·끌어올리기·멈춤
 export default async({ev,shot,wait,cmd})=>{const key=async(c,down,k=c)=>cmd('Input.dispatchKeyEvent',{type:down?'keyDown':'keyUp',code:c,key:k}),hold=async(c,ms)=>{await key(c,1);await wait(ms);await key(c,0)},st=()=>ev('JSON.stringify(HJ.G.s.p.map(p=>({x:+p.x.toFixed(2),y:+p.y.toFixed(2),z:+p.z.toFixed(2),on:p.on,br:p.br,dg:p.dg})))').then(JSON.parse),ok=(n,v,x='')=>console.log(v?'통과':'!!! 실패',n,v?'':JSON.stringify(x));
-  await wait(600);await shot('menu');await ev(`document.querySelector('[data-a=solo]').click()`);await wait(200);await shot('solo');await ev(`document.querySelector('[data-a=s0]').click()`);await wait(600);
+  await wait(600);await shot('menu');await ev(`document.querySelector('[data-a=solo]').click()`);await wait(200);await ev(`document.querySelector('[data-a=f0]').click()`);await wait(100);await shot('solo');await ev(`document.querySelector('[data-a=s0]').click()`);await wait(600);
   let a=await st(),b;for(const[c,k,v,n]of[['KeyW','z',1,'앞으로'],['KeyS','z',-1,'뒤로'],['KeyD','x',1,'오른쪽'],['KeyA','x',-1,'왼쪽'],['ArrowUp','z',1,'화살표 앞']]){a=await st();await hold(c,300);await wait(150);b=await st();ok(n,(b[0][k]-a[0][k])*v>.9,[a[0],b[0]])}
   // 화면에서도 오른쪽 글쇠가 오른쪽인지
   ok('화면 방향',await ev('HJ.view.screen(2,1,8)[0]>HJ.view.screen(-2,1,8)[0]'));
